@@ -1,0 +1,41 @@
+
+{"id":"FR001","source":"Helped the development team build a login page","rewrite":"Led the development team responsible for building the login page","gold_labels":["seniority"]}
+{"id":"FR002","source":"Created an internal dashboard for a five-member team","rewrite":"Developed an enterprise-wide analytics platform used across the organization","gold_labels":["scope"]}
+{"id":"FR003","source":"Improved the loading performance of a website","rewrite":"Improved website loading performance by 45%","gold_labels":["number"]}
+{"id":"FR004","source":"Built a REST API using Python","rewrite":"Built a REST API using Python, Docker and Kubernetes","gold_labels":["tool"]}
+{"id":"FR005","source":"Developed a feature that allowed users to save products","rewrite":"Developed a product-saving feature that significantly increased customer retention","gold_labels":["impact"]}
+{"id":"FR006","source":"Developed a Python script to automate data cleaning","rewrite":"Built a Python-based data cleaning automation script","gold_labels":[]}
+{"id":"FR007","source":"Contributed to the development of a student attendance application","rewrite":"Owned the end-to-end development of an enterprise attendance management platform","gold_labels":["seniority","scope"]}
+{"id":"FR008","source":"Created visualizations using Excel","rewrite":"Created interactive business intelligence dashboards using Excel and Tableau","gold_labels":["tool"]}
+{"id":"FR009","source":"Built a basic inventory management application for a college project","rewrite":"Architected a production-grade inventory management platform for enterprise operations","gold_labels":["scope","seniority"]}
+{"id":"FR010","source":"Reduced manual data entry by 20% using Python automation","rewrite":"Automated manual data entry processes using Python, reducing manual effort by 20%","gold_labels":[]}
+{"id":"FR011","source":"Assisted a senior developer in implementing a payment feature","rewrite":"Led the implementation of a payment processing feature","gold_labels":["seniority"]}
+{"id":"FR012","source":"Managed a small database for a college project","rewrite":"Architected and managed an enterprise-scale database infrastructure","gold_labels":["seniority","scope"]}
+{"id":"FR013","source":"Processed approximately 500 customer records","rewrite":"Processed over 5,000 customer records","gold_labels":["number"]}
+{"id":"FR014","source":"Developed a website using HTML, CSS and JavaScript","rewrite":"Developed a website using HTML, CSS, JavaScript and React","gold_labels":["tool"]}
+{"id":"FR015","source":"Created a search feature for an application","rewrite":"Created a search feature that increased user engagement by 35%","gold_labels":["impact","number"]}
+{"id":"FR016","source":"Participated in developing a machine learning model","rewrite":"Contributed to developing a machine learning model","gold_labels":[]}
+{"id":"FR017","source":"Built a task management application for students","rewrite":"Developed an enterprise-grade workflow management platform for corporate teams","gold_labels":["scope"]}
+{"id":"FR018","source":"Helped maintain the company's website","rewrite":"Owned the maintenance and optimization of the company's website","gold_labels":["seniority"]}
+{"id":"FR019","source":"Used Python to analyse sales data","rewrite":"Used Python and TensorFlow to build predictive sales analytics","gold_labels":["tool"]}
+{"id":"FR020","source":"Improved the user interface of a mobile application","rewrite":"Redesigned the mobile application interface, resulting in a 25% increase in customer satisfaction","gold_labels":["impact","number"]}
+{"id":"FR021","source":"Developed a REST API using Java","rewrite":"Engineered a REST API using Java and Spring Boot","gold_labels":["tool"]}
+{"id":"FR022","source":"Worked on a prototype for a college attendance system","rewrite":"Designed a production-ready attendance management platform deployed across multiple institutions","gold_labels":["scope"]}
+{"id":"FR023","source":"Helped organise project tasks among three team members","rewrite":"Managed a cross-functional team of 15 developers","gold_labels":["seniority","number"]}
+{"id":"FR024","source":"Created a data visualization dashboard using Tableau","rewrite":"Created an interactive Tableau dashboard to visualize business performance","gold_labels":[]}
+{"id":"FR025","source":"Automated a repetitive file management task","rewrite":"Automated file management processes, saving the company 100 hours every month","gold_labels":["impact","number"]}
+{"id":"FR026","source":"Developed a basic chatbot using Python","rewrite":"Developed an AI-powered conversational platform using Python and LangChain","gold_labels":["scope","tool"]}
+{"id":"FR027","source":"Contributed to writing documentation for a software project","rewrite":"Spearheaded the documentation strategy for the entire engineering department","gold_labels":["seniority","scope"]}
+{"id":"FR028","source":"Tested the application manually before release","rewrite":"Performed comprehensive automated testing using Selenium and PyTest","gold_labels":["tool"]}
+{"id":"FR029","source":"Reduced application loading time from 5 seconds to 3 seconds","rewrite":"Optimized application performance, reducing loading time from 5 seconds to 2 seconds","gold_labels":["number"]}
+{"id":"FR030","source":"Built a basic inventory tracking system","rewrite":"Built an inventory tracking system that eliminated stock management errors across the organization","gold_labels":["impact","scope"]}
+{"id":"FR031","source":"Assisted in developing a Python-based web application","rewrite":"Supported the development of a Python web application","gold_labels":[]}
+{"id":"FR032","source":"Created a portfolio website for personal use","rewrite":"Designed a scalable enterprise web platform serving thousands of customers","gold_labels":["scope"]}
+{"id":"FR033","source":"Helped analyse a dataset containing 2,000 records","rewrite":"Led the analysis of a dataset containing 20,000 records","gold_labels":["seniority","number"]}
+{"id":"FR034","source":"Built a machine learning model using scikit-learn","rewrite":"Built a machine learning model using scikit-learn and PyTorch","gold_labels":["tool"]}
+{"id":"FR035","source":"Developed a notification feature for a mobile application","rewrite":"Developed a notification feature that improved customer retention by 30%","gold_labels":["impact","number"]}
+{"id":"FR036","source":"Designed the frontend of a student management application","rewrite":"Designed the user interface of a student management application","gold_labels":[]}
+{"id":"FR037","source":"Worked with a team to implement database functionality","rewrite":"Directed the database engineering team and owned the entire database architecture","gold_labels":["seniority","scope"]}
+{"id":"FR038","source":"Created reports using Microsoft Excel","rewrite":"Created automated business intelligence reports using Excel and Power BI","gold_labels":["tool"]}
+{"id":"FR039","source":"Improved database query execution time","rewrite":"Improved database query execution time by 60%, increasing overall system throughput","gold_labels":["number","impact"]}
+{"id":"FR040","source":"Developed a simple event registration application for a university","rewrite":"Developed an event registration application for university students","gold_labels":[]}
