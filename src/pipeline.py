@@ -1,4 +1,4 @@
-
+from src.explanations import generate_explanation
 from src.claims import extract_claims
 from src.evidence import EvidenceMatcher
 from src.nli import NLIVerifier
@@ -110,12 +110,18 @@ class FaithResumePipeline:
                 if value
             }
 
+            explanation = generate_explanation(
+                verdict,
+                inflation_flags
+            )
+
             claim_reports.append({
                 "claim": claim,
                 "verdict": verdict,
                 "evidence": verified_evidence,
                 "inflation_detected": bool(inflation_flags),
-                "inflation_flags": inflation_flags
+                "inflation_flags": inflation_flags,
+                "explanation": explanation
             })
 
         return {
@@ -157,6 +163,7 @@ if __name__ == "__main__":
 
         print(f"\nClaim: {item['claim']}")
         print(f"Verdict: {item['verdict']}")
+        print(f"Explanation: {item['explanation']}")
         print(
             f"Inflation detected: "
             f"{item['inflation_detected']}"
