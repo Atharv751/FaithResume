@@ -61,3 +61,20 @@ def test_neutral_verbs_do_not_trigger_seniority():
         "Designed and developed a personal website"
     )
     assert result["seniority"] is False
+
+def test_calendar_year_is_not_invented_metric():
+    result = detect_inflation(
+        "Presented at Youth Ideathon at IIT Delhi",
+        "Presented at Youth Ideathon 2025 at IIT Delhi"
+    )
+
+    assert "2025" not in result["number"]
+
+
+def test_percentage_is_still_detected_as_invented_metric():
+    result = detect_inflation(
+        "Improved task completion time",
+        "Improved task completion time by 20%"
+    )
+
+    assert "20%" in result["number"]

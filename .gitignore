@@ -1,5 +1,26 @@
+
+# Python environments
 .venv/
+venv/
+env/
+
+# Python cache and test artifacts
 __pycache__/
+*.py[cod]
 .pytest_cache/
+.coverage
+htmlcov/
+
+# macOS
 .DS_Store
-*.pyc
+
+# Secrets and environment variables
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Uploaded/private resume files
+uploads/
+user_uploads/
+*.resume.pdf

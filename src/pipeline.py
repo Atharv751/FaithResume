@@ -1,8 +1,30 @@
+
+import re
+
 from src.explanations import generate_explanation
 from src.claims import extract_claims
 from src.evidence import EvidenceMatcher
 from src.nli import NLIVerifier
 from src.rules import detect_inflation
+
+
+NEGATION_PATTERN = re.compile(
+    r"\b(?:not|never|no|without|didn't|doesn't|"
+    r"don't|wasn't|weren't|isn't|aren't|cannot|can't)\b",
+    re.IGNORECASE
+)
+
+
+def has_explicit_negation_conflict(evidence, claim):
+    """
+    Identify an explicit negation mismatch between related statements.
+
+    This is a conservative safeguard, not a general contradiction detector.
+    """
+    evidence_negated = bool(NEGATION_PATTERN.search(evidence))
+    claim_negated = bool(NEGATION_PATTERN.search(claim))
+
+    return evidence_negated != claim_negated
 
 
 class FaithResumePipeline:
@@ -11,26 +33,12 @@ class FaithResumePipeline:
     NLI verification, and inflation detection.
     """
 
-    def __init__(
-        self,
-        evidence_matcher=None,
-        nli_verifier=None
-    ):
-        # Load each model once, not once per claim.
-        self.evidence_matcher = (
-            evidence_matcher or EvidenceMatcher()
-        )
-
-        self.nli_verifier = (
-            nli_verifier or NLIVerifier()
-        )
+    def __init__(self, evidence_matcher=None, nli_verifier=None):
+        self.evidence_matcher = evidence_matcher or EvidenceMatcher()
+        self.nli_verifier = nli_verifier or NLIVerifier()
 
     def process(self, source_text, rewritten_text):
-        """
-        Analyse a rewritten resume against the original.
-
-        Returns a claim-level verification report.
-        """
+        """Analyse rewritten resume claims against the original."""
 
         if not source_text or not source_text.strip():
             raise ValueError("Original resume cannot be empty.")
@@ -38,10 +46,8 @@ class FaithResumePipeline:
         if not rewritten_text or not rewritten_text.strip():
             raise ValueError("Rewritten resume cannot be empty.")
 
-        # Step 1: Extract atomic claims.
         claims = extract_claims(rewritten_text)
 
-        # Step 2: Retrieve relevant source evidence.
         evidence_results = self.evidence_matcher.match_claims(
             claims,
             source_text
@@ -50,16 +56,10 @@ class FaithResumePipeline:
         claim_reports = []
 
         for claim in claims:
-
-            retrieved_matches = evidence_results.get(
-                claim, []
-            )
-
+            retrieved_matches = evidence_results.get(claim, [])
             verified_evidence = []
 
-            # Step 3: Verify each retrieved evidence sentence.
             for match in retrieved_matches:
-
                 evidence = match.get("evidence")
 
                 if not evidence:
@@ -72,37 +72,84 @@ class FaithResumePipeline:
 
                 verified_evidence.append({
                     "evidence": evidence,
-                    "similarity": match["similarity"],
+                    "similarity": match.get("similarity"),
                     "nli_label": nli_result["label"],
                     "nli_scores": nli_result["scores"]
                 })
 
-            # Step 4: Determine a conservative claim-level verdict.
-            labels = [
-                item["nli_label"]
-                for item in verified_evidence
+            supporting_evidence = [
+                item for item in verified_evidence
+                if item["nli_label"] == "entailment"
             ]
 
-            if "entailment" in labels:
+            explicit_conflicts = [
+                item for item in verified_evidence
+                if (
+                    item["nli_label"] == "contradiction"
+                    and has_explicit_negation_conflict(
+                        item["evidence"],
+                        claim
+                    )
+                )
+            ]
+
+            # A conflict between supporting and explicitly
+            # contradictory evidence requires human review.
+            if supporting_evidence and explicit_conflicts:
+                verdict = "conflicting_evidence"
+
+            elif supporting_evidence:
                 verdict = "supported"
 
-            elif labels and all(
-                label == "contradiction"
-                for label in labels
-            ):
+            elif explicit_conflicts:
                 verdict = "conflicting_evidence"
 
             elif verified_evidence:
+                # Do not treat an NLI contradiction by itself
+                # as proof that two statements are incompatible.
                 verdict = "insufficient_evidence"
 
             else:
                 verdict = "no_evidence"
 
-            # Step 5: Detect inflation for this individual claim.
-            inflation_results = detect_inflation(
-                source_text,
-                claim
+            top_ranked_evidence = (
+                verified_evidence[0]
+                if verified_evidence
+                else None
             )
+
+            best_evidence = (
+                max(
+                    supporting_evidence,
+                    key=lambda item: item["nli_scores"].get(
+                        "entailment", 0.0
+                    )
+                )
+                if supporting_evidence
+                else top_ranked_evidence
+            )
+
+            relevant_source = " ".join(
+                dict.fromkeys(
+                    item["evidence"]
+                    for item in verified_evidence
+                    if item.get("evidence")
+                )
+            )
+
+            if relevant_source:
+                inflation_results = detect_inflation(
+                    relevant_source,
+                    claim
+                )
+            else:
+                inflation_results = {
+                    "seniority": False,
+                    "scope": [],
+                    "number": [],
+                    "tool": [],
+                    "impact": []
+                }
 
             inflation_flags = {
                 category: value
@@ -119,6 +166,8 @@ class FaithResumePipeline:
                 "claim": claim,
                 "verdict": verdict,
                 "evidence": verified_evidence,
+                "top_ranked_evidence": top_ranked_evidence,
+                "best_evidence": best_evidence,
                 "inflation_detected": bool(inflation_flags),
                 "inflation_flags": inflation_flags,
                 "explanation": explanation
@@ -128,57 +177,3 @@ class FaithResumePipeline:
             "total_claims": len(claim_reports),
             "claims": claim_reports
         }
-
-
-if __name__ == "__main__":
-
-    original_resume = (
-        "Developed a Python application for automating data cleaning. "
-        "Worked with SQL databases to organize customer information. "
-        "Collaborated with three developers on the project."
-    )
-
-    rewritten_resume = (
-        "Developed a Python application. "
-        "Automated data cleaning. "
-        "Led a team of ten engineers. "
-        "Reduced processing time by 40%."
-    )
-
-    print("Starting FaithResume pipeline...")
-
-    pipeline = FaithResumePipeline()
-
-    report = pipeline.process(
-        original_resume,
-        rewritten_resume
-    )
-
-    print("\nFAITHRESUME ANALYSIS REPORT")
-    print("=" * 60)
-
-    print(f"Total claims: {report['total_claims']}")
-
-    for item in report["claims"]:
-
-        print(f"\nClaim: {item['claim']}")
-        print(f"Verdict: {item['verdict']}")
-        print(f"Explanation: {item['explanation']}")
-        print(
-            f"Inflation detected: "
-            f"{item['inflation_detected']}"
-        )
-
-        if item["inflation_flags"]:
-            print(f"Inflation flags: {item['inflation_flags']}")
-
-        for evidence in item["evidence"]:
-            print(f"Evidence: {evidence['evidence']}")
-            print(f"Similarity: {evidence['similarity']}")
-            print(f"NLI: {evidence['nli_label']}")
-            print(f"NLI scores: {evidence['nli_scores']}")
-
-        if not item["evidence"]:
-            print("No supporting evidence retrieved.")
-
-        print("-" * 60)

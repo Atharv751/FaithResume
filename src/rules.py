@@ -48,15 +48,70 @@ def remove_non_metric_numbers(text):
     return text
 
 
+
+NUMBER_WORDS = {
+    "zero": "0",
+    "one": "1",
+    "two": "2",
+    "three": "3",
+    "four": "4",
+    "five": "5",
+    "six": "6",
+    "seven": "7",
+    "eight": "8",
+    "nine": "9",
+    "ten": "10",
+    "eleven": "11",
+    "twelve": "12",
+    "thirteen": "13",
+    "fourteen": "14",
+    "fifteen": "15",
+    "sixteen": "16",
+    "seventeen": "17",
+    "eighteen": "18",
+    "nineteen": "19",
+    "twenty": "20",
+    "thirty": "30",
+    "forty": "40",
+    "fifty": "50",
+    "sixty": "60",
+    "seventy": "70",
+    "eighty": "80",
+    "ninety": "90",
+}
+
+
 def normalise_numbers(text):
     cleaned_text = remove_non_metric_numbers(text)
     numbers = NUM.findall(cleaned_text)
 
-    return {
-        re.sub(r"[\s,$]", "", number).lower()
-        for number in numbers
-    }
+    metric_numbers = set()
 
+    for number in numbers:
+        normalized = re.sub(r"[\s,$]", "", number).lower()
+
+        if re.fullmatch(r"(?:19|20)\d{2}", normalized):
+            continue
+
+        metric_numbers.add(normalized)
+
+    # Also detect written number words, including hyphenated forms
+    # such as "twenty-five".
+    number_pattern = re.compile(
+        r"\b(?:" + "|".join(sorted(NUMBER_WORDS, key=len, reverse=True))
+        + r")(?:[- ](?:" + "|".join(
+            sorted(NUMBER_WORDS, key=len, reverse=True)
+        ) + r"))?\b",
+        re.I,
+    )
+
+    for match in number_pattern.finditer(cleaned_text):
+        parts = re.split(r"[- ]", match.group().lower())
+
+        value = sum(int(NUMBER_WORDS[part]) for part in parts)
+        metric_numbers.add(str(value))
+
+    return metric_numbers
 
 def invented_numbers(source, rewrite):
     source_numbers = normalise_numbers(source)

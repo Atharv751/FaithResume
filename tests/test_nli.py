@@ -88,3 +88,22 @@ def test_scores_sum_to_one():
     total = sum(result["scores"].values())
 
     assert abs(total - 1.0) < 0.0001
+
+def test_premise_and_hypothesis_order():
+    class RecordingCrossEncoder:
+        def __init__(self):
+            self.received_pairs = None
+
+        def predict(self, pairs):
+            self.received_pairs = pairs
+            return np.array([[0.1, 5.0, 0.2]])
+
+    model = RecordingCrossEncoder()
+    verifier = NLIVerifier(model=model)
+
+    evidence = "Developed a Python application."
+    claim = "Developed an application."
+
+    verifier.verify(evidence, claim)
+
+    assert model.received_pairs == [(evidence, claim)]

@@ -10,8 +10,8 @@ def test_multiple_independent_actions():
 
     assert len(result) == 3
     assert "Managed a team of 5 engineers" in result
-    assert "built a Python application" in result
-    assert "improved performance by 30%" in result
+    assert "Built a Python application" in result
+    assert "Improved performance by 30%" in result
 
 
 def test_shared_object_actions():
@@ -82,3 +82,63 @@ def test_api_deployment_sentence():
 
     assert len(result) == 1
 
+
+def test_wrapped_bullet_stays_together():
+    result = extract_claims(
+        "• Developed a web application using Python\n"
+        "  and integrated a SQL database."
+    )
+
+    assert len(result) == 1
+    assert "Developed a web application" in result[0]
+    assert "integrated a SQL database" in result[0]
+
+
+def test_separate_bullets_remain_separate():
+    result = extract_claims(
+        "• Developed a Python application.\n"
+        "• Designed a responsive dashboard."
+    )
+
+    assert len(result) == 2
+
+
+def test_skills_section_is_not_extracted_as_claims():
+    result = extract_claims(
+        "SKILLS\n"
+        "• Python\n"
+        "• SQL\n"
+        "• Tableau"
+    )
+
+    assert result == []
+
+
+def test_contact_and_date_metadata_are_ignored():
+    result = extract_claims(
+        "WORK EXPERIENCE\n"
+        "January 2024 - December 2025\n"
+        "person@example.com\n"
+        "• Developed a Python application."
+    )
+
+    assert len(result) == 1
+    assert "Developed a Python application" in result[0]
+
+
+def test_unbulleted_achievement_is_extracted():
+    result = extract_claims(
+        "PROJECTS\n"
+        "Developed a dashboard using Python and SQL."
+    )
+
+    assert len(result) == 1
+
+
+def test_duplicate_claims_are_removed():
+    result = extract_claims(
+        "• Developed a Python application.\n"
+        "• Developed a Python application."
+    )
+
+    assert len(result) == 1

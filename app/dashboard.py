@@ -340,19 +340,49 @@ if "analysis_report" in st.session_state:
 
             # ---------- EVIDENCE ----------
 
-            st.markdown("**Retrieved source evidence**")
+            st.markdown("**Best matching source evidence**")
+
+            best_evidence = item.get("best_evidence")
+
+            if best_evidence:
+                similarity = best_evidence.get("similarity")
+
+                st.info(
+                    f"Original resume: {best_evidence['evidence']}"
+                )
+
+                if similarity is not None:
+                    st.caption(
+                        f"Similarity score: {similarity:.3f} "
+                        "· NLI assessment: "
+                        f"{best_evidence['nli_label'].title()}"
+                    )
+
+            else:
+                st.info(
+                    "No sufficiently relevant source evidence "
+                    "was retrieved."
+                )
 
             if evidence_items:
-
-                for evidence_index, evidence in enumerate(
-                    evidence_items,
-                    start=1
+                with st.expander(
+                    f"View all retrieved evidence ({len(evidence_items)})"
                 ):
-
-                    with st.expander(
-                        f"Evidence {evidence_index} "
-                        f"— Similarity: {evidence['similarity']:.3f}"
+                    for evidence_index, evidence in enumerate(
+                        evidence_items,
+                        start=1
                     ):
+                        similarity = evidence.get("similarity")
+                        similarity_text = (
+                            f"{similarity:.3f}"
+                            if similarity is not None
+                            else "N/A"
+                        )
+
+                        st.markdown(
+                            f"**Evidence {evidence_index} "
+                            f"— Similarity: {similarity_text}**"
+                        )
 
                         st.write(evidence["evidence"])
 
@@ -362,14 +392,10 @@ if "analysis_report" in st.session_state:
                         )
 
                         st.write("**NLI confidence scores**")
-
                         st.json(evidence["nli_scores"])
 
-            else:
-
-                st.info(
-                    "No sufficiently relevant source evidence was retrieved."
-                )
+                        if evidence_index < len(evidence_items):
+                            st.divider()
 
     st.divider()
 
