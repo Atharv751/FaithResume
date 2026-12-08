@@ -1,0 +1,11 @@
+spacy
+sentence-transformers
+numpy
+pandas
+scikit-learn
+torch
+transformers
+streamlit
+fastapi
+pytest
+pypdf

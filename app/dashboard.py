@@ -9,7 +9,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 import streamlit as st
 from src.pipeline import FaithResumePipeline
-
+from src.pdf_parser import extract_text_from_pdf
 
 # ---------- PAGE CONFIGURATION ----------
 
@@ -76,30 +76,71 @@ st.markdown(
 st.divider()
 
 
+
 # ---------- RESUME INPUTS ----------
 
 st.subheader("Resume comparison")
 
-col1, col2 = st.columns(2)
+input_mode = st.radio(
+    "Choose how you want to provide resumes:",
+    ["Paste text", "Upload PDFs"],
+    horizontal=True
+)
 
-with col1:
-    st.markdown("**Original resume**")
+original_resume = ""
+rewritten_resume = ""
+original_pdf = None
+rewritten_pdf = None
 
-    original_resume = st.text_area(
-        "Original resume content",
-        height=300,
-        placeholder="Paste the candidate's original resume here...",
-        label_visibility="collapsed"
-    )
+if input_mode == "Paste text":
 
-with col2:
-    st.markdown("**AI-rewritten resume**")
+    col1, col2 = st.columns(2)
 
-    rewritten_resume = st.text_area(
-        "Rewritten resume content",
-        height=300,
-        placeholder="Paste the AI-tailored resume here...",
-        label_visibility="collapsed"
+    with col1:
+        st.markdown("**Original resume**")
+
+        original_resume = st.text_area(
+            "Original resume content",
+            height=300,
+            placeholder="Paste the candidate's original resume here...",
+            label_visibility="collapsed"
+        )
+
+    with col2:
+        st.markdown("**AI-rewritten resume**")
+
+        rewritten_resume = st.text_area(
+            "Rewritten resume content",
+            height=300,
+            placeholder="Paste the AI-tailored resume here...",
+            label_visibility="collapsed"
+        )
+
+else:
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.markdown("**Original resume PDF**")
+
+        original_pdf = st.file_uploader(
+            "Upload original resume",
+            type=["pdf"],
+            key="original_pdf"
+        )
+
+    with col2:
+        st.markdown("**AI-rewritten resume PDF**")
+
+        rewritten_pdf = st.file_uploader(
+            "Upload rewritten resume",
+            type=["pdf"],
+            key="rewritten_pdf"
+        )
+
+    st.caption(
+        "Upload text-based PDFs. Scanned PDFs containing only images "
+        "are not supported yet and will require OCR."
     )
 
 
@@ -114,33 +155,54 @@ analyze = st.button(
 
 if analyze:
 
-    if not original_resume.strip() or not rewritten_resume.strip():
+    st.session_state.pop("analysis_report", None)
 
-        st.error("Please provide both resume versions.")
+    if input_mode == "Paste text":
+
+        if not original_resume.strip() or not rewritten_resume.strip():
+            st.error("Please provide both resume versions.")
+
+            st.stop()
 
     else:
 
-        try:
-            with st.spinner(
-                "Analyzing claims, retrieving evidence and verifying results..."
-            ):
+        if original_pdf is None or rewritten_pdf is None:
+            st.error("Please upload both resume PDFs.")
 
-                pipeline = load_pipeline()
+            st.stop()
 
-                report = pipeline.process(
-                    original_resume,
-                    rewritten_resume
-                )
+    try:
 
-                st.session_state["analysis_report"] = report
+        with st.spinner(
+            "Extracting resume text and analyzing claims..."
+        ):
 
-        except Exception as error:
+            # Extract text when the user uploads PDFs.
+            if input_mode == "Upload PDFs":
 
-            st.error("Something went wrong during resume analysis.")
+                original_resume = extract_text_from_pdf(original_pdf)
 
-            with st.expander("Technical error details"):
-                st.exception(error)
+                rewritten_resume = extract_text_from_pdf(rewritten_pdf)
 
+            pipeline = load_pipeline()
+
+            report = pipeline.process(
+                original_resume,
+                rewritten_resume
+            )
+
+            st.session_state["analysis_report"] = report
+
+    except ValueError as error:
+
+        st.error(str(error))
+
+    except Exception as error:
+
+        st.error("Something went wrong during resume analysis.")
+
+        with st.expander("Technical error details"):
+            st.exception(error)
 
 # ---------- DISPLAY ANALYSIS ----------
 
@@ -157,6 +219,7 @@ if "analysis_report" in st.session_state:
 
     supported_count = sum(
         item["verdict"] == "supported"
+        and not item["inflation_detected"]
         for item in claims
     )
 

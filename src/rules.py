@@ -10,9 +10,47 @@ NUM = re.compile(
     re.I
 )
 
+PHONE_RE = re.compile(
+    r"(?<!\d)\+?\d(?:[\s().-]*\d){9,14}(?!\d)"
+)
+
+DATE_RE = re.compile(
+    r"\b\d{1,2}\s+"
+    r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
+    r"\s+\d{4}\b"
+    r"|\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*"
+    r"\s+\d{4}\b"
+    r"|\b\d{1,2}[/-]\d{1,2}[/-]\d{2,4}\b",
+    re.I
+)
+
+
+def remove_non_metric_numbers(text):
+    """Remove contact numbers and date expressions before metric extraction."""
+
+    text = re.sub(
+        r"\b[\w.+-]+@[\w.-]+\.[a-z]{2,}\b",
+        " ",
+        text,
+        flags=re.I
+    )
+
+    text = re.sub(
+        r"https?://\S+|www\.\S+",
+        " ",
+        text,
+        flags=re.I
+    )
+
+    text = DATE_RE.sub(" ", text)
+    text = PHONE_RE.sub(" ", text)
+
+    return text
+
 
 def normalise_numbers(text):
-    numbers = NUM.findall(text)
+    cleaned_text = remove_non_metric_numbers(text)
+    numbers = NUM.findall(cleaned_text)
 
     return {
         re.sub(r"[\s,$]", "", number).lower()
@@ -31,8 +69,6 @@ def invented_numbers(source, rewrite):
 # 2. SENIORITY INFLATION
 # --------------------------------------------------
 
-
-# Leadership and responsibility indicators
 SENIORITY_LEVELS = {
     "assisted": 1,
     "helped": 1,
@@ -82,6 +118,7 @@ TOOLS = {
     "powerbi", "scikit-learn"
 }
 
+
 def new_tools(source, rewrite):
     source_lower = source.lower()
     rewrite_lower = rewrite.lower()
@@ -89,7 +126,6 @@ def new_tools(source, rewrite):
     source_tools = set(words(source)) & TOOLS
     rewrite_tools = set(words(rewrite)) & TOOLS
 
-    # Handle Power BI as a two-word tool name
     if re.search(r"\bpower\s*bi\b", rewrite_lower):
         rewrite_tools.add("powerbi")
 
@@ -97,6 +133,7 @@ def new_tools(source, rewrite):
         source_tools.add("powerbi")
 
     return sorted(rewrite_tools - source_tools)
+
 
 # --------------------------------------------------
 # 4. SCOPE INFLATION
@@ -166,7 +203,6 @@ def new_impact_claims(source, rewrite):
 # --------------------------------------------------
 
 def detect_inflation(source, rewrite):
-
     findings = {
         "seniority": seniority_inflation(source, rewrite),
         "scope": new_scope_claims(source, rewrite),
