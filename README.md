@@ -1,69 +1,135 @@
-# FaithResume
+# 🛡️ FaithResume
 
-**A claim-level faithfulness checker for AI-tailored resumes.**
+### Trust every claim in an AI-tailored resume.
 
-FaithResume is a prototype designed to help reviewers inspect whether claims introduced or strengthened during AI-assisted resume rewriting are supported by the candidate's original resume.
+**FaithResume is an AI-assisted, claim-level resume verification tool that helps reviewers identify unsupported claims and potential exaggerations introduced during AI-powered resume rewriting.**
 
-Rather than assigning a single score to an entire resume, FaithResume extracts individual claims, retrieves potentially relevant source evidence, evaluates the relationship between the evidence and each claim, and flags possible forms of claim inflation.
+Rather than assigning a single score to an entire resume, FaithResume examines individual claims, retrieves relevant evidence from the original resume, evaluates the relationship between each claim and its source evidence, and highlights potential forms of claim inflation.
 
-The system is intended as a **human-in-the-loop review aid**, not an automated hiring or candidate-rejection system.
+**Built with Python, NLP, Sentence Transformers, DeBERTa-v3 and Streamlit.**
 
-## The problem
+<p align="center">
 
-AI-assisted resume tailoring can unintentionally introduce changes that are difficult to notice during review, including:
+[🚀 Live Demo](https://faithresume.streamlit.app/) · [💻 GitHub Repository](https://github.com/Atharv751/FaithResume.git)
 
-- **Seniority inflation:** changing "contributed to" into "led".
-- **Scope inflation:** presenting a small project as enterprise-scale.
-- **Numerical inflation:** changing reported quantities or performance metrics.
-- **Tool inflation:** adding technologies not mentioned in the original resume.
-- **Impact inflation:** introducing outcomes or business impact not established by the source.
+</p>
 
-FaithResume aims to make these changes easier to inspect at the individual-claim level.
+---
 
-## How it works
+## 📸 Product Preview
 
-1. **Input:** Provide an original resume and an AI-rewritten resume. PDF resume uploads are supported.
-2. **Claim extraction:** Extract achievement-oriented statements from the rewritten resume.
-3. **Evidence retrieval:** Retrieve potentially relevant passages from the original resume using semantic similarity.
-4. **Evidence assessment:** Use a Natural Language Inference (NLI) model to assess whether retrieved evidence supports, contradicts, or is neutral toward each claim.
-5. **Inflation detection:** Apply rule-based checks for seniority, scope, numerical, tool, and impact changes.
-6. **Human review:** Present claim-level findings, explanations, similarity scores, and retrieved evidence in a Streamlit dashboard.
+### 1. Resume Comparison
 
-## Architecture
+Compare the candidate's original resume with its AI-rewritten version. Upload PDF documents or paste resume text.
+
+![FaithResume Dashboard](assets/screenshots/dashboard.png)
+
+### 2. Analysis Overview
+
+Get a high-level breakdown of total claims, supported claims, claims requiring review and potential inflation alerts.
+
+![FaithResume Analysis Overview](assets/screenshots/analysis_overview.png)
+
+### 3. Claim-Level Verification
+
+Inspect individual rewritten claims, understand verification outcomes, review potential inflation signals and compare them against retrieved source evidence.
+
+![FaithResume Claim Verification](assets/screenshots/claim_verification.png)
+
+---
+
+## 🎯 The Problem
+
+AI-powered resume tailoring can unintentionally strengthen or alter candidate claims. Small wording changes can make a candidate's experience appear more substantial than what the original resume establishes.
+
+Examples include:
+
+| Inflation type | Example |
+|---|---|
+| Seniority inflation | "Contributed to" → "Led" |
+| Scope inflation | A small project presented as enterprise-wide |
+| Numerical inflation | 2,000 records → 20,000 records |
+| Tool inflation | Adding technologies not mentioned in the source |
+| Impact inflation | Introducing outcomes not established by the original resume |
+
+These changes can be difficult to identify when reviewing an entire rewritten resume.
+
+**FaithResume makes the verification process claim-specific and evidence-driven.**
+
+## ⚙️ How It Works
+
+The system follows a multi-stage verification pipeline:
+
+1. **Resume Input:** Provide the original resume and its AI-rewritten version through text input or PDF uploads.
+2. **Claim Extraction:** Extract achievement-oriented claims from the rewritten resume.
+3. **Evidence Retrieval:** Use semantic similarity to retrieve potentially relevant passages from the original resume.
+4. **NLI Assessment:** Use a Natural Language Inference model to assess whether retrieved evidence supports, contradicts or is neutral toward each claim.
+5. **Inflation Detection:** Apply rule-based checks for seniority, scope, numerical, tool and impact inflation.
+6. **Human Review:** Present claim-level findings, explanations, similarity scores and source evidence through an interactive dashboard.
+
+## 🏗️ System Architecture
 
 ```mermaid
 flowchart TD
     A[Original Resume] --> C[Evidence Extraction]
-    B[Rewritten Resume] --> D[Claim Extraction]
+    B[AI-Rewritten Resume] --> D[Claim Extraction]
+
     C --> E[Semantic Evidence Retrieval]
     D --> E
+
     E --> F[NLI Verification]
-    D --> G[Inflation Detection]
+
+    D --> G[Rule-Based Inflation Detection]
     A --> G
-    F --> H[Claim-level Results]
+
+    F --> H[Claim-Level Results]
     G --> H
-    H --> I[Streamlit Review Dashboard]
+
+    H --> I[Streamlit Dashboard]
     I --> J[Human Reviewer]
 ```
 
-## Technology stack
+## ✨ Key Features
 
-- **Python 3.11** — application and processing logic
-- **Streamlit** — interactive review dashboard
-- **spaCy** — text processing and claim extraction
-- **Sentence Transformers** — semantic evidence retrieval
-- **DeBERTa-v3 NLI cross-encoder** — evidence and claim assessment
-- **Pytest** — automated testing
+- **Claim-level verification:** Examine rewritten resume statements individually.
+- **Semantic evidence retrieval:** Find potentially relevant source passages using sentence embeddings.
+- **NLI-based assessment:** Evaluate the relationship between claims and retrieved evidence.
+- **Inflation detection:** Identify potential changes in seniority, scope, numbers, tools and impact.
+- **Evidence-backed explanations:** Display source passages and explanations to help reviewers understand flagged claims.
+- **PDF and text input:** Analyse resumes through uploaded PDF documents or pasted text.
+- **Interactive dashboard:** Review analysis results through a dark-themed Streamlit interface.
+- **Human-in-the-loop workflow:** Keep final decisions with the reviewer rather than automating candidate rejection.
 
-## Project structure
+## 🧰 Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python 3.11 | Core application and processing logic |
+| Streamlit | Interactive web dashboard |
+| spaCy | Text processing and claim extraction |
+| Sentence Transformers | Semantic evidence retrieval |
+| DeBERTa-v3 NLI Cross-Encoder | Claim-evidence assessment |
+| PyTorch | Deep learning model execution |
+| Pytest | Automated testing |
+
+## 📂 Project Structure
 
 ```text
-faithresume/
+FaithResume/
+│
 ├── app/
 │   └── dashboard.py
+│
+├── assets/
+│   └── screenshots/
+│       ├── dashboard.png
+│       ├── analysis_overview.png
+│       └── claim_verification.png
+│
 ├── data/
 │   ├── pairs.jsonl
 │   └── evidence_pairs.jsonl
+│
 ├── src/
 │   ├── claims.py
 │   ├── evidence.py
@@ -75,12 +141,20 @@ faithresume/
 │   ├── evaluate.py
 │   ├── evaluate_evidence.py
 │   └── evaluate_relevance.py
+│
 ├── tests/
+│
+├── .streamlit/
+│   └── config.toml
+│
 ├── requirements.txt
-└── README.md
+├── README.md
+└── .gitignore
 ```
 
-## Getting started
+## 🚀 Getting Started
+
+Follow these steps to run FaithResume locally.
 
 ### Prerequisites
 
@@ -88,43 +162,58 @@ faithresume/
 - pip
 - Git
 
-### Installation
-
-Clone the repository:
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/Atharv751/FaithResume.git
 cd FaithResume
 ```
 
-Create and activate a virtual environment:
+### 2. Create a virtual environment
 
 ```bash
 python3.11 -m venv .venv
+```
+
+Activate it:
+
+**macOS / Linux**
+
+```bash
 source .venv/bin/activate
 ```
 
-Install dependencies:
+**Windows**
+
+```bash
+.venv\Scripts\activate
+```
+
+### 3. Install dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Download the spaCy English model if it is not already installed:
+If the spaCy English model is not already installed, run:
 
 ```bash
 python -m spacy download en_core_web_sm
 ```
 
-### Run the dashboard
+### 4. Launch the application
 
 ```bash
 streamlit run app/dashboard.py
 ```
 
-Open the local URL displayed in the terminal.
+Open the local URL displayed in your terminal, usually:
 
-## Testing
+```text
+http://localhost:8501
+```
+
+## 🧪 Testing
 
 Run the automated test suite:
 
@@ -132,47 +221,63 @@ Run the automated test suite:
 python -m pytest -q
 ```
 
-The current development test suite contains **68 passing tests**.
+**Current development test status: 68 passing tests.**
 
-## Evaluation
+## 📊 Evaluation
 
-The repository includes separate evaluation scripts:
+FaithResume includes separate evaluation scripts for its core components.
 
-- `src/evaluate.py` — evaluates rule-based inflation detection.
-- `src/evaluate_evidence.py` — evaluates NLI-based evidence assessment.
-- `src/evaluate_relevance.py` — evaluates semantic evidence retrieval.
+| Evaluation script | Purpose |
+|---|---|
+| `src/evaluate.py` | Rule-based inflation detection |
+| `src/evaluate_evidence.py` | NLI-based evidence assessment |
+| `src/evaluate_relevance.py` | Semantic evidence retrieval |
 
 The accompanying JSONL datasets contain labelled examples used during development.
 
-**Evaluation caveat:** The current datasets are small and include synthetic examples. Their results should not be interpreted as evidence of production-level accuracy or generalization to arbitrary resumes. Independent evaluation on diverse, representative resume data is still required.
+### Evaluation limitations
 
-## Limitations
+The current evaluation datasets are small and include synthetic examples. Their results should not be interpreted as evidence of production-level accuracy or generalisation to arbitrary resumes.
 
-FaithResume is an experimental prototype. Its findings should be interpreted as signals for human review.
+Further evaluation using diverse, independently annotated and representative resume data is necessary before considering production use.
 
-- Semantic similarity does not prove that a passage supports a claim.
+## ⚠️ Limitations
+
+FaithResume is an experimental prototype. Its outputs should be treated as signals for human review.
+
+- Semantic similarity does not establish that a passage actually supports a claim.
 - NLI predictions can misclassify neutral or unrelated passages.
-- Rule-based inflation checks can flag legitimate changes or miss more complex paraphrases.
+- Rule-based inflation checks may flag legitimate changes or miss complex paraphrases.
 - Numerical comparisons are not yet fully claim-aligned.
-- Missing evidence does not prove that a claim is false.
+- Missing retrieved evidence does not prove that a claim is false.
 - Resume formatting and PDF extraction can affect claim and evidence extraction.
+- Scanned, image-only PDFs require OCR, which is not currently supported.
 
-A reviewer must inspect the original source and make the final decision.
+A reviewer must inspect the original source before making a decision.
 
-## Responsible use
+## 🔒 Responsible Use
 
-FaithResume is designed to support transparency and verification in AI-assisted resume editing.
+FaithResume is designed to improve transparency and verification in AI-assisted resume editing.
 
-It should not be used to automatically reject candidates, infer dishonesty, or make hiring decisions. A flagged claim is an invitation to inspect the available evidence, not proof of misconduct.
+It should not be used to automatically reject candidates, infer dishonesty or make hiring decisions.
 
-## Future improvements
+A flagged claim is an invitation to inspect the available evidence, not proof of misconduct.
+
+**Final decisions must always remain with a human reviewer.**
+
+## 🛣️ Future Improvements
 
 - More robust claim-to-evidence alignment.
-- Better handling of numerical and contextual contradictions.
-- Improved uncertainty calibration.
-- Evaluation on independently annotated, diverse resume datasets.
+- Improved handling of numerical and contextual contradictions.
+- Better uncertainty calibration.
+- Evaluation on independently annotated and diverse resume datasets.
 - Reviewer feedback and correction workflows.
+- More comprehensive handling of PDF formatting and document structures.
 
-## Author
+## 👨‍💻 Author
 
-Developed as an independent project exploring trustworthy AI, NLP, and claim-level verification in AI-assisted resume rewriting.
+**Atharv Kumar**
+
+Independent project exploring trustworthy AI, Natural Language Processing and claim-level verification in AI-assisted resume rewriting.
+
+[GitHub](https://github.com/Atharv751) · [Project Repository](https://github.com/Atharv751/FaithResume)
