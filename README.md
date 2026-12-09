@@ -28,13 +28,13 @@ Compare the candidate's original resume with its AI-rewritten version. Upload PD
 
 Get a high-level breakdown of total claims, supported claims, claims requiring review and potential inflation alerts.
 
-![FaithResume Analysis Overview](assets/screenshots/analysis_overview.png)
+![FaithResume Analysis Overview](assets/screenshots/analysis-overview.png)
 
 ### 3. Claim-Level Verification
 
 Inspect individual rewritten claims, understand verification outcomes, review potential inflation signals and compare them against retrieved source evidence.
 
-![FaithResume Claim Verification](assets/screenshots/claim_verification.png)
+![FaithResume Claim Verification](assets/screenshots/claim-verification.png)
 
 ---
 
