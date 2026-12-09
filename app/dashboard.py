@@ -15,7 +15,7 @@ from src.pdf_parser import extract_text_from_pdf
 
 st.set_page_config(
     page_title="FaithResume | Resume Integrity",
-    page_icon="🔍",
+    page_icon="🛡️",
     layout="wide"
 )
 
@@ -31,55 +31,160 @@ def load_pipeline():
 
 st.markdown("""
 <style>
-    .block-container {
-        padding-top: 2rem;
-        padding-bottom: 3rem;
-        max-width: 1200px;
-    }
+    .stApp { background: #0B1020; color: #E8EEF9; }
+    .block-container { max-width: 1320px; padding-top: 2.4rem; padding-bottom: 3.5rem; }
+    section[data-testid="stSidebar"] { background: #0E1728; border-right: 1px solid #25314A; }
+    section[data-testid="stSidebar"] .block-container { padding: 2rem 1.15rem 1.5rem; }
+    .sidebar-brand { color: #F1F5FF; font-size: 1.45rem; font-weight: 800; letter-spacing: -0.8px; margin-bottom: 4px; }
+    .sidebar-caption { color: #8290AA; font-size: 0.68rem; letter-spacing: 1.6px; font-weight: 700; }
+    .sidebar-section { color: #8290AA; font-size: 0.68rem; font-weight: 750; letter-spacing: 1.4px; margin-top: 30px; margin-bottom: 12px; }
+    .sidebar-item { padding: 11px 12px; border-radius: 9px; color: #C5D0E2; font-size: 0.9rem; margin-bottom: 6px; }
+    .sidebar-active { background: #202D46; color: #9CB0FF; font-weight: 650; border-left: 3px solid #6D8CFF; }
+    .sidebar-footer { color: #8290AA; font-size: 0.76rem; line-height: 1.7; }
+    .hero-shell { background: linear-gradient(120deg, #17243B 0%, #111B2E 58%, #17213A 100%); border: 1px solid #2A3A59; border-radius: 20px; padding: 30px 32px; margin: 0.25rem 0 1.8rem; }
+    .hero-eyebrow { color: #9CB0FF; font-size: 0.70rem; font-weight: 750; letter-spacing: 1.8px; text-transform: uppercase; margin-bottom: 12px; }
+    .hero-title { color: #F1F5FF; font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: -1.7px; line-height: 1.12; margin: 0 0 12px; }
+    .hero-copy { color: #AAB8CF; font-size: 1rem; line-height: 1.65; max-width: 760px; margin: 0; }
+    .hero-pill { display: inline-block; border: 1px solid #3A4D73; background: rgba(109, 140, 255, 0.10); color: #B7C5FF; border-radius: 999px; padding: 6px 11px; font-size: 0.72rem; font-weight: 650; letter-spacing: 0.4px; margin-top: 20px; }
+    h1, h2, h3 { color: #E8EEF9; letter-spacing: -0.5px; }
+    div[data-testid="stTextArea"] textarea { background: #121C2E; color: #E8EEF9; border: 1px solid #34435E; border-radius: 12px; line-height: 1.55; }
+    div[data-testid="stTextArea"] textarea:focus { border-color: #6D8CFF; box-shadow: 0 0 0 1px #6D8CFF; }
+    div[data-testid="stFileUploader"] section { background: #121C2E; border: 1px dashed #465879; border-radius: 12px; }
+    div[data-testid="stFileUploader"] section:hover { border-color: #6D8CFF; }
+    div[data-testid="stButton"] > button[kind="primary"] { background: linear-gradient(90deg, #5578F5, #7895FF); color: #FFFFFF; border: 0; border-radius: 10px; min-height: 3rem; font-weight: 700; }
+    div[data-testid="stButton"] > button[kind="primary"]:hover { border: 1px solid #A9BAFF; box-shadow: 0 5px 22px rgba(83, 119, 245, 0.25); }
+    div[data-testid="stMetric"] { background: #121C2E; padding: 18px 20px; border-radius: 13px; border: 1px solid #293852; }
+    div[data-testid="stMetric"] label { color: #9EACC3; }
+    div[data-testid="stMetric"] [data-testid="stMetricValue"] { color: #F1F5FF; }
+    div[data-testid="stExpander"] { border: 1px solid #2B3A54; border-radius: 10px; background: #101A2B; }
+    div[data-testid="stAlert"] { border-radius: 10px; }
+    hr { border-color: #293852; }
+    .input-label { color: #E8EEF9; font-size: 0.95rem; font-weight: 700; margin: 0 0 8px; }
+    .input-hint { color: #8796AF; font-size: 0.78rem; margin: 0 0 10px; }
+    div[data-testid="stRadio"] label { color: #D5DEEF; }
+    @media (max-width: 700px) { .block-container { padding: 1.2rem 1rem 2rem; } .hero-shell { padding: 23px 20px; } }
+    /* Results workspace */
 
-    .main-title {
-        font-size: 2.5rem;
-        font-weight: 750;
-        letter-spacing: -1.5px;
-    }
+.results-heading {
+    font-size: 1.65rem;
+    font-weight: 800;
+    color: #F1F5FF;
+    letter-spacing: -0.7px;
+    margin-bottom: 5px;
+}
 
-    .subtitle {
-        color: #9299A5;
-        font-size: 1rem;
-        margin-bottom: 2rem;
-    }
+.results-description {
+    color: #8F9DB5;
+    font-size: 0.88rem;
+    margin-bottom: 22px;
+}
 
-    div[data-testid="stMetric"] {
-        background: rgba(128,128,128,0.07);
-        padding: 18px;
-        border-radius: 12px;
-        border: 1px solid rgba(128,128,128,0.15);
-    }
+.claim-card-label {
+    color: #8FA5D8;
+    font-size: 0.70rem;
+    font-weight: 750;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.claim-card-title {
+    color: #F1F5FF;
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 12px;
+}
+
+.evidence-label {
+    color: #9CB0FF;
+    font-size: 0.75rem;
+    font-weight: 750;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.review-note {
+    background: #17243B;
+    border: 1px solid #344767;
+    border-radius: 10px;
+    padding: 13px 16px;
+    color: #B8C6DC;
+    font-size: 0.83rem;
+    line-height: 1.6;
+}
 </style>
 """, unsafe_allow_html=True)
 
 
-# ---------- HEADER ----------
+# ---------- SIDEBAR ----------
 
-st.markdown(
-    '<div class="main-title">FaithResume 🔍</div>',
-    unsafe_allow_html=True
-)
+with st.sidebar:
 
-st.markdown(
-    '<div class="subtitle">'
-    'AI-powered resume claim verification and faithfulness analysis.'
-    '</div>',
-    unsafe_allow_html=True
-)
+    st.markdown("""
+        <div class="sidebar-brand">
+            🛡️ FaithResume
+        </div>
+        <div class="sidebar-caption">
+            RESUME INTELLIGENCE
+        </div>
+    """, unsafe_allow_html=True)
 
-st.divider()
+    st.markdown('<div class="sidebar-section">WORKSPACE</div>',
+                unsafe_allow_html=True)
 
+    st.markdown("""
+        <div class="sidebar-item sidebar-active">
+            ◈ &nbsp; Overview
+        </div>
+        <div class="sidebar-item">
+            ▤ &nbsp; Resume Analysis
+        </div>
+        <div class="sidebar-item">
+            ◉ &nbsp; Evaluation
+        </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown("---")
+
+    st.markdown('<div class="sidebar-section">ABOUT</div>',
+                unsafe_allow_html=True)
+
+    st.markdown("""
+        <div class="sidebar-footer">
+            AI-assisted resume verification.<br><br>
+            Detect unsupported claims, inflated
+            achievements and changes in seniority.
+            <br><br>
+            <b>Human-reviewed decisions</b><br>
+            Version 1.0 · Beta
+        </div>
+    """, unsafe_allow_html=True)
+# ---------- PRODUCT HEADER ----------
+
+st.markdown("""
+    <div class="hero-shell">
+        <div class="hero-eyebrow">Resume intelligence · Beta</div>
+        <div class="hero-title">Trust every claim.</div>
+        <p class="hero-copy">
+            Compare an AI-rewritten resume with its original source.
+            Surface unsupported claims, changes in seniority and
+            potentially inflated achievements — with evidence for
+            a human reviewer.
+        </p>
+        <div class="hero-pill">AI-assisted analysis &nbsp;·&nbsp; Human-reviewed decisions</div>
+    </div>
+""", unsafe_allow_html=True)
 
 
 # ---------- RESUME INPUTS ----------
 
-st.subheader("Resume comparison")
+st.subheader("Compare resume versions")
+st.caption(
+    "Provide the original resume and the AI-tailored version. "
+    "FaithResume will examine rewritten claims against the source evidence."
+)
 
 input_mode = st.radio(
     "Choose how you want to provide resumes:",
@@ -97,7 +202,9 @@ if input_mode == "Paste text":
     col1, col2 = st.columns(2)
 
     with col1:
-        st.markdown("**Original resume**")
+        st.markdown('<div class="input-label">01 · Original resume</div>'
+                    '<div class="input-hint">The candidate’s source document</div>',
+                    unsafe_allow_html=True)
 
         original_resume = st.text_area(
             "Original resume content",
@@ -107,7 +214,9 @@ if input_mode == "Paste text":
         )
 
     with col2:
-        st.markdown("**AI-rewritten resume**")
+        st.markdown('<div class="input-label">02 · AI-rewritten resume</div>'
+                    '<div class="input-hint">The tailored version to verify</div>',
+                    unsafe_allow_html=True)
 
         rewritten_resume = st.text_area(
             "Rewritten resume content",
@@ -121,7 +230,8 @@ else:
     col1, col2 = st.columns(2)
 
     with col1:
-        st.markdown("**Original resume PDF**")
+        st.markdown('<div class="input-label">01 · Original resume PDF</div>',
+                    unsafe_allow_html=True)
 
         original_pdf = st.file_uploader(
             "Upload original resume",
@@ -130,7 +240,8 @@ else:
         )
 
     with col2:
-        st.markdown("**AI-rewritten resume PDF**")
+        st.markdown('<div class="input-label">02 · AI-rewritten resume PDF</div>',
+                    unsafe_allow_html=True)
 
         rewritten_pdf = st.file_uploader(
             "Upload rewritten resume",
@@ -204,6 +315,7 @@ if analyze:
         with st.expander("Technical error details"):
             st.exception(error)
 
+
 # ---------- DISPLAY ANALYSIS ----------
 
 if "analysis_report" in st.session_state:
@@ -213,7 +325,20 @@ if "analysis_report" in st.session_state:
 
     st.divider()
 
-    st.header("Analysis overview")
+    # ---------- OVERVIEW HEADER ----------
+
+    st.markdown(
+        '<div class="results-heading">Analysis overview</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        '<div class="results-description">'
+        'A claim-level breakdown of the AI-rewritten resume, '
+        'its source evidence and potential inflation signals.'
+        '</div>',
+        unsafe_allow_html=True
+    )
 
     total_claims = len(claims)
 
@@ -234,41 +359,47 @@ if "analysis_report" in st.session_state:
         for item in claims
     )
 
-    # ---------- METRICS ----------
+    # ---------- SUMMARY METRICS ----------
 
     metric1, metric2, metric3, metric4 = st.columns(4)
 
-    metric1.metric(
-        "Total claims",
-        total_claims
-    )
+    with metric1:
+        st.metric("Total claims", total_claims)
 
-    metric2.metric(
-        "Supported claims",
-        supported_count
-    )
+    with metric2:
+        st.metric("Supported claims", supported_count)
 
-    metric3.metric(
-        "Claims requiring review",
-        review_count
-    )
+    with metric3:
+        st.metric("Requiring review", review_count)
 
-    metric4.metric(
-        "Inflation alerts",
-        flagged_count
-    )
+    with metric4:
+        st.metric("Inflation alerts", flagged_count)
 
-    st.caption(
-        "A claim requiring review is not necessarily false. "
-        "It means the available source evidence does not establish it "
-        "or an inflation check has flagged it."
+    st.markdown(
+        '<div class="review-note">'
+        '<b>Important:</b> A claim requiring review is not necessarily '
+        'false. It means the available source evidence does not establish '
+        'it, or an inflation check has identified a potential issue.'
+        '</div>',
+        unsafe_allow_html=True
     )
 
     st.divider()
 
-    # ---------- CLAIM-LEVEL RESULTS ----------
+    # ---------- CLAIM REVIEW WORKSPACE ----------
 
-    st.header("Claim-by-claim analysis")
+    st.markdown(
+        '<div class="results-heading">Claim-by-claim review</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        '<div class="results-description">'
+        'Inspect each rewritten claim, its verification status, '
+        'inflation signals and matching original-resume evidence.'
+        '</div>',
+        unsafe_allow_html=True
+    )
 
     verdict_labels = {
         "supported": "Supported",
@@ -287,39 +418,48 @@ if "analysis_report" in st.session_state:
         evidence_items = item["evidence"]
         inflation_flags = item["inflation_flags"]
 
+        label = verdict_labels.get(
+            verdict,
+            verdict.replace("_", " ").title()
+        )
+
         with st.container(border=True):
 
-            st.subheader(f"Claim {index}")
+            # ---------- CLAIM HEADER ----------
+
+            st.markdown(
+                f'<div class="claim-card-label">CLAIM {index:02d}</div>',
+                unsafe_allow_html=True
+            )
 
             st.markdown(f"**{claim}**")
 
-            label = verdict_labels.get(
-                verdict,
-                verdict.replace("_", " ").title()
-            )
+            # ---------- VERDICT ----------
 
             if verdict == "supported" and not item["inflation_detected"]:
+
                 st.success(f"✓ {label}")
 
             elif verdict == "supported":
+
                 st.warning(
                     f"⚠ {label} — inflation check requires review"
                 )
 
             else:
+
                 st.warning(f"⚠ {label}")
 
             # ---------- EXPLANATION ----------
 
-            st.markdown("**Explanation**")
-
+            st.markdown("**Why this result?**")
             st.write(item["explanation"])
 
-            # ---------- INFLATION FLAGS ----------
+            # ---------- INFLATION SIGNALS ----------
 
             if inflation_flags:
 
-                st.markdown("**Inflation detected**")
+                st.markdown("**Potential inflation signals**")
 
                 for category, values in inflation_flags.items():
 
@@ -328,30 +468,45 @@ if "analysis_report" in st.session_state:
                     ).title()
 
                     if isinstance(values, list):
-                        st.warning(
-                            f"{category_name}: {', '.join(values)}"
-                        )
-                    else:
+
+                        if values:
+                            st.warning(
+                                f"{category_name}: {', '.join(values)}"
+                            )
+
+                    elif values:
+
                         st.warning(category_name)
 
             else:
 
-                st.caption("No inflation detected by current rule-based checks.")
+                st.caption(
+                    "✓ No inflation detected by current rule-based checks."
+                )
 
-            # ---------- EVIDENCE ----------
+            st.divider()
 
-            st.markdown("**Best matching source evidence**")
+            # ---------- BEST MATCHING EVIDENCE ----------
+
+            st.markdown(
+                '<div class="evidence-label">'
+                'BEST MATCHING SOURCE EVIDENCE'
+                '</div>',
+                unsafe_allow_html=True
+            )
 
             best_evidence = item.get("best_evidence")
 
             if best_evidence:
-                similarity = best_evidence.get("similarity")
 
                 st.info(
                     f"Original resume: {best_evidence['evidence']}"
                 )
 
+                similarity = best_evidence.get("similarity")
+
                 if similarity is not None:
+
                     st.caption(
                         f"Similarity score: {similarity:.3f} "
                         "· NLI assessment: "
@@ -359,20 +514,27 @@ if "analysis_report" in st.session_state:
                     )
 
             else:
+
                 st.info(
                     "No sufficiently relevant source evidence "
-                    "was retrieved."
+                    "was retrieved for this claim."
                 )
 
+            # ---------- ALL RETRIEVED EVIDENCE ----------
+
             if evidence_items:
+
                 with st.expander(
-                    f"View all retrieved evidence ({len(evidence_items)})"
+                    f"Explore all retrieved evidence ({len(evidence_items)})"
                 ):
+
                     for evidence_index, evidence in enumerate(
                         evidence_items,
                         start=1
                     ):
+
                         similarity = evidence.get("similarity")
+
                         similarity_text = (
                             f"{similarity:.3f}"
                             if similarity is not None
@@ -380,8 +542,8 @@ if "analysis_report" in st.session_state:
                         )
 
                         st.markdown(
-                            f"**Evidence {evidence_index} "
-                            f"— Similarity: {similarity_text}**"
+                            f"**Evidence {evidence_index}** "
+                            f"· Similarity: `{similarity_text}`"
                         )
 
                         st.write(evidence["evidence"])
@@ -391,11 +553,14 @@ if "analysis_report" in st.session_state:
                             f"{evidence['nli_label'].title()}"
                         )
 
-                        st.write("**NLI confidence scores**")
-                        st.json(evidence["nli_scores"])
+                        with st.expander("View NLI confidence scores"):
+
+                            st.json(evidence["nli_scores"])
 
                         if evidence_index < len(evidence_items):
                             st.divider()
+
+    # ---------- FINAL DISCLAIMER ----------
 
     st.divider()
 
@@ -406,7 +571,6 @@ if "analysis_report" in st.session_state:
     )
 
 else:
-
     st.caption(
         "Your analysis will show claim-level evidence, "
         "inflation alerts and explanations."
